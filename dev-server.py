@@ -10,14 +10,21 @@ PORT = 8000
 
 REWRITES = {
     '/home': '/index.html',
-    '/credits': '/credits.html',
-    '/sketchbook': '/sketchbook.html',
+    '/credits': '/pages/credits.html',
+    '/sketchbook': '/pages/sketchbook.html',
+    '/films': '/pages/films.html',
+    '/marketing': '/pages/marketing.html',
+    '/photos': '/pages/photos.html',
+    '/zetamac': '/pages/zetamac.html',
 }
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path in REWRITES:
             self.path = REWRITES[self.path]
+        elif self.path.startswith('/projects/'):
+            # /projects/two-man -> /pages/projects/two-man.html
+            self.path = '/pages' + self.path + '.html'
         return super().do_GET()
 
     def log_message(self, format, *args):

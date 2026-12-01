@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <base href="/">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Film Credits — Colin Chow</title>
+  <link rel="icon" type="image/png" href="/assets/yuh.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { overflow-x: hidden; }
+
+    body {
+      font-family: Helvetica, Arial, sans-serif;
+      background: #fff;
+      color: #000;
+    }
+
+    /* ── NAV (identical to index.html) ── */
+    nav {
+      font-family: 'IBM Plex Mono', monospace;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      height: 44px;
+      background: transparent;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: flex-start;
+      padding: 22px 32px 0;
+      transition: opacity 0.4s ease;
+    }
+    nav.nav-hidden { opacity: 0; pointer-events: none; }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+    .nav-left a {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #000;
+      padding: 0;
+      text-decoration: none;
+      transition: opacity 0.2s;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .nav-left a:hover { font-weight: 700; }
+
+    .nav-brand {
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: -14px;
+    }
+    .nav-brand img {
+      height: 84px;
+      width: auto;
+      display: block;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 16px;
+    }
+    .nav-location {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: #000;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .nav-location-icon {
+      width: 12px;
+      height: 12px;
+      border: 1px solid #000;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .nav-location-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #000;
+    }
+    .nav-clock {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      font-variant-numeric: tabular-nums;
+      color: #000;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      justify-self: end;
+    }
+    .hamburger span { display: block; width: 20px; height: 1px; background: #000; }
+
+    /* mobile overlay */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: #000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 40px;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-close {
+      position: absolute;
+      top: 10px; right: 24px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 32px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .mobile-menu a {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-decoration: none;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    /* ── CREDITS ── */
+    .credits-header { padding: 84px 40px 0; }
+    .credits-page-title {
+      font-family: Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: #1c1c1c;
+      font-size: clamp(1.6rem, 4vw, 4.5rem);
+      margin-bottom: 32px;
+    }
+
+    .credits-list { padding: 0 40px 80px; }
+
+    .credit-project {
+      padding: 31px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+    .credit-project:first-child { border-top: 1px solid #000; }
+
+    .credit-left {}
+    .credit-project-title {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      text-transform: lowercase;
+      margin-bottom: 10px;
+    }
+    .credit-director {
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      text-transform: lowercase;
+      color: #2563EB;
+      margin-left: 12px;
+    }
+    .credit-roles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 16px;
+    }
+    .credit-role {
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.5;
+    }
+    .credit-role::before { content: '— '; }
+
+    .credit-right { text-align: right; }
+    .credit-year {
+      font-size: 9px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      opacity: 0.4;
+    }
+    .credit-category {
+      font-size: 8px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      margin-top: 4px;
+    }
+
+    /* ── STILLS CAROUSEL ── */
+    .stills-carousel {
+      position: relative;
+      overflow: hidden;
+      margin: -16px 0 -7px;
+    }
+    .stills-track {
+      display: flex;
+      gap: 8px;
+      transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .stills-track img {
+      flex-shrink: 0;
+      object-fit: cover;
+      display: block;
+      background: #eee;
+    }
+    .stills-arrow {
+      position: absolute;
+      top: 50%;
+      border: none;
+      background: none;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.55));
+      transition: opacity 0.2s;
+    }
+    .stills-arrow:hover { opacity: 0.7; }
+    .stills-arrow svg { display: block; }
+    .stills-arrow--next {
+      right: 0;
+      transform: translateY(-50%);
+    }
+    .stills-arrow--prev {
+      left: 0;
+      transform: translateY(-50%) scaleX(-1);
+    }
+    .stills-counter {
+      position: absolute;
+      bottom: 8px;
+      right: 12px;
+      font-size: 10px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: #fff;
+      background: rgba(0,0,0,0.5);
+      padding: 2px 8px;
+      pointer-events: none;
+    }
+    /* ── FOOTER ── */
+    footer { margin-top: 96px; padding: 0 40px 56px; }
+    footer hr { border: none; border-top: 1px solid #000; margin-bottom: 32px; }
+    .footer-row { display: flex; align-items: center; justify-content: space-between; }
+    .footer-name { font-size: 11px; font-weight: 300; letter-spacing: 0.2em; text-transform: uppercase; }
+    .footer-links { display: flex; gap: 32px; list-style: none; }
+    .footer-links a {
+      color: #000;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 300;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: opacity 0.2s;
+    }
+    .footer-links a:hover { opacity: 0.4; }
+
+
+    /* ── MOBILE ── */
+    @media (max-width: 900px) {
+      nav { grid-template-columns: 1fr auto; padding: 22px 24px 0; }
+      .nav-left { display: none; }
+      .nav-brand { text-align: left; }
+      .nav-right { display: none; }
+      .hamburger { display: flex; }
+      .credits-header { padding: 76px 24px 0; }
+      .credits-list   { padding: 0 24px 64px; }
+      .credit-project { grid-template-columns: 1fr; gap: 8px; }
+      .credit-right   { text-align: left; }
+      .credit-project-title { font-size: 22px; }
+      footer  { padding: 0 24px 40px; margin-top: 64px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAV ── -->
+<nav>
+  <ul class="nav-left">
+    <li><a href="/home">Work</a></li>
+    <li><a href="/home#about">About</a></li>
+    <li><a href="/credits">Credits</a></li>
+    <li><a href="/sketchbook">Sketchbook</a></li>
+  </ul>
+
+  <a href="/home" class="nav-brand"><img src="/assets/yuh.png" alt="Colin Chow"></a>
+
+  <div class="nav-right">
+    <span class="nav-location">
+      <span class="nav-location-icon"></span>
+      Based in New York
+    </span>
+    <span class="nav-clock" id="navClock"></span>
+  </div>
+
+  <button class="hamburger" onclick="openMenu()" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ── MOBILE MENU ── -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMenu()" aria-label="Close">×</button>
+  <a href="/credits"     onclick="closeMenu()">Credits</a>
+  <a href="/films"     onclick="closeMenu()">Films</a>
+  <a href="/marketing" onclick="closeMenu()">Marketing</a>
+  <a href="/photos"    onclick="closeMenu()">Photos</a>
+  <a href="/sketchbook"  onclick="closeMenu()">Sketchbook</a>
+</div>
+
+<!-- ── CREDITS CONTENT ── -->
+<div class="credits-header">
+  <h1 class="credits-page-title">Film<br>Credits</h1>
+</div>
+<div class="credits-list" id="creditsList"></div>
+
+<footer id="contact">
+  <hr>
+  <div class="footer-row">
+    <span class="footer-name">Colin Chow</span>
+    <ul class="footer-links">
+      <li><a href="https://www.instagram.com/colchow_/" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="https://www.linkedin.com/in/colin-chow-7a4744281/" target="_blank" rel="noopener">LinkedIn</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // ── LIVE CLOCK ──
+  function updateClock() {
+    var now  = new Date();
+    var h    = now.getHours();
+    var m    = now.getMinutes();
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('navClock').textContent =
+      h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // ── MOBILE MENU ──
+  function openMenu()  { document.getElementById('mobileMenu').classList.add('open');    document.body.style.overflow = 'hidden'; }
+  function closeMenu() { document.getElementById('mobileMenu').classList.remove('open'); document.body.style.overflow = ''; }
+
+  // ── SMART NAV (hide on scroll down, show on scroll up) ──
+  (function () {
+    var nav   = document.querySelector('nav');
+    var lastY = 0;
+    window.addEventListener('scroll', function () {
+      var y = window.scrollY;
+      if (y > lastY && y > 80) {
+        nav.classList.add('nav-hidden');
+      } else {
+        nav.classList.remove('nav-hidden');
+      }
+      lastY = y;
+    }, { passive: true });
+  })();
+
+  // ── CREDITS DATA ──
+  var filmCredits = [
+    {
+      title:    'Two Man',
+      year:     2025,
+      category: 'Narrative',
+      roles:    ['Director', 'Director of Photography'],
+      coDirectors: 'Gio Cabaltica',
+      stills: [
+        '/assets/film stills/two man stills/st7.png',
+        '/assets/film stills/two man stills/st3.png',
+        '/assets/film stills/two man stills/st1.png',
+        '/assets/film stills/two man stills/st6.png',
+        '/assets/film stills/two man stills/st4.png',
+        '/assets/film stills/two man stills/st2.png',
+      ],
+    },
+    {
+      title:    'TVB Music Video',
+      year:     2026,
+      category: 'Music Video',
+      roles:    ['Director', 'Director of Photography', 'Editor'],
+      stills: [
+        '/assets/film stills/tvb stills/st1.png',
+        '/assets/film stills/tvb stills/st2.png',
+        '/assets/film stills/tvb stills/st3.png',
+        '/assets/film stills/tvb stills/st5.png',
+        '/assets/film stills/tvb stills/st6.png',
+        '/assets/film stills/tvb stills/st4.png',
+      ],
+    },
+    {
+      title:    'Tally',
+      year:     2026,
+      category: 'Short Film',
+      roles:    ['Director', 'Director of Photography', 'Editor'],
+      coDirectors: 'Eden Cha, Rylee Stanton, Via',
+      stills: [
+        '/assets/film stills/tally stills/st1.png',
+        '/assets/film stills/tally stills/st2.png',
+        '/assets/film stills/tally stills/st3.png',
+        '/assets/film stills/tally stills/st4.png',
+        '/assets/film stills/tally stills/st5.png',
+        '/assets/film stills/tally stills/st6.png',
+      ],
+    },
+    {
+      title:    'Not Ready Yet',
+      year:     2026,
+      category: 'Short Film',
+      roles:    ['Director of Photography', 'Colorist'],
+      director: 'Sahil Chatwal',
+      stills: [
+        '/assets/film stills/not ready yet/st3.png',
+        '/assets/film stills/not ready yet/st2.png',
+        '/assets/film stills/not ready yet/st1.png',
+        '/assets/film stills/not ready yet/st4.png',
+      ],
+    },
+    {
+      title:    'Left Behind',
+      year:     2026,
+      category: 'Short Film',
+      roles:    ['Director of Photography', 'Colorist'],
+      director: 'Via',
+      stills: [
+        '/assets/film stills/left behind/yuhhh_1.1.1.jpg',
+        '/assets/film stills/left behind/yuhhh_2.1.1.jpg',
+        '/assets/film stills/left behind/yuhhh_2.1.2.jpg',
+        '/assets/film stills/left behind/yuhhh_2.2.1.jpg',
+      ],
+    },
+    {
+      title:    'Is This Okay?',
+      year:     2026,
+      category: 'Narrative',
+      roles:    ['Assistant Camera', 'Production Assistant'],
+      director: 'Eden Cha and Rina Mintz',
+    },
+    {
+      title:    'American Standard',
+      year:     '2025–2026',
+      category: 'TV Series',
+      roles:    ['Campaign Photographer', 'Grip', 'Production Assistant'],
+      director: 'Jaden Collins',
+    },
+    {
+      title:    'Halo',
+      year:     2026,
+      category: 'Dance Film',
+      roles:    ['Campaign Photographer'],
+      director: 'Via',
+    },
+    {
+      title:    'Done Time',
+      year:     2025,
+      category: 'Dance Film',
+      roles:    ['Campaign Photographer'],
+      director: 'Via',
+    },
+    {
+      title:    'Ruin',
+      year:     2026,
+      category: 'Short Film',
+      roles:    ['Key Grip'],
+      director: 'Katie Parmenter',
+    },
+  ];
+
+  // ── BUILD CREDITS LIST ──
+  var creditsList = document.getElementById('creditsList');
+
+  filmCredits.forEach(function(c) {
+    var rolesHtml = c.roles.map(function(r) {
+      return '<span class="credit-role">' + r + '</span>';
+    }).join('');
+
+    var directorHtml = c.director
+      ? '<span class="credit-director">directed by: ' + c.director + '</span>'
+      : c.coDirectors
+        ? '<span class="credit-director">directed alongside: ' + c.coDirectors + '</span>'
+        : '';
+
+    var item = document.createElement('div');
+    item.className = 'credit-project';
+    item.innerHTML =
+      '<div class="credit-left">' +
+        '<p class="credit-project-title">' + c.title + directorHtml + '</p>' +
+        '<div class="credit-roles">' + rolesHtml + '</div>' +
+      '</div>' +
+      '<div class="credit-right">' +
+        '<p class="credit-year">' + c.year + '</p>' +
+        '<p class="credit-category">' + c.category + '</p>' +
+      '</div>';
+
+    creditsList.appendChild(item);
+
+    if (c.stills && c.stills.length) {
+      creditsList.appendChild(buildStillsCarousel(c.stills));
+    }
+  });
+
+  // ── STILLS CAROUSEL (one at a time, arrow navigation) ──
+  function buildStillsCarousel(stills) {
+    var ASPECT = 1920 / 840;
+    var index  = 0;
+
+    var wrap = document.createElement('div');
+    wrap.className = 'stills-carousel';
+
+    var track = document.createElement('div');
+    track.className = 'stills-track';
+
+    var imgEls = stills.map(function(src) {
+      var img = document.createElement('img');
+      img.src = src;
+      img.alt = 'Film still';
+      track.appendChild(img);
+      return img;
+    });
+
+    var ARROW_SVG = '<svg width="14" height="24" viewBox="0 0 14 24" fill="none">' +
+      '<path d="M2 2L12 12L2 22" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '</svg>';
+
+    var nextArrow = document.createElement('button');
+    nextArrow.className = 'stills-arrow stills-arrow--next';
+    nextArrow.setAttribute('aria-label', 'Show next still');
+    nextArrow.innerHTML = ARROW_SVG;
+
+    var prevArrow = document.createElement('button');
+    prevArrow.className = 'stills-arrow stills-arrow--prev';
+    prevArrow.setAttribute('aria-label', 'Show previous still');
+    prevArrow.innerHTML = ARROW_SVG;
+
+    var counter = document.createElement('div');
+    counter.className = 'stills-counter';
+
+    var itemWidth = 0;
+    var GAP = 8;
+
+    function slide() {
+      track.style.transform = 'translateX(-' + (index * itemWidth) + 'px)';
+      prevArrow.style.display = index > 0 ? 'flex' : 'none';
+      nextArrow.style.display = index < stills.length - 1 ? 'flex' : 'none';
+      counter.textContent = (index + 1) + ' / ' + stills.length;
+    }
+
+    // Mobile: one still at a time with arrow navigation, all stills reachable.
+    // Desktop (>900px): static row showing just the first 4 stills, as before.
+    //
+    // Sizes are computed and set in pixels (matching the same technique
+    // used by the project-page galleries) instead of relying on CSS
+    // flex-basis percentages, which behave inconsistently with
+    // aspect-ratio + intrinsic image sizes across browsers.
+    function layout() {
+      var W = wrap.clientWidth;
+      var mobile = window.innerWidth <= 900;
+
+      if (mobile) {
+        index = 0;
+        itemWidth = W;
+        imgEls.forEach(function(img) {
+          img.style.display = 'block';
+          img.style.width   = itemWidth + 'px';
+          img.style.height  = (itemWidth / ASPECT) + 'px';
+        });
+        if (stills.length > 1) {
+          wrap.appendChild(prevArrow);
+          wrap.appendChild(nextArrow);
+          wrap.appendChild(counter);
+        }
+        slide();
+      } else {
+        var visibleCount = Math.min(4, stills.length);
+        itemWidth = (W - GAP * (visibleCount - 1)) / visibleCount;
+        imgEls.forEach(function(img, i) {
+          if (i < visibleCount) {
+            img.style.display = 'block';
+            img.style.width   = itemWidth + 'px';
+            img.style.height  = (itemWidth / ASPECT) + 'px';
+          } else {
+            img.style.display = 'none';
+          }
+        });
+        track.style.transform = 'translateX(0px)';
+        prevArrow.remove();
+        nextArrow.remove();
+        counter.remove();
+      }
+    }
+
+    nextArrow.addEventListener('click', function() {
+      if (index < stills.length - 1) index++;
+      slide();
+    });
+    prevArrow.addEventListener('click', function() {
+      if (index > 0) index--;
+      slide();
+    });
+
+    wrap.appendChild(track);
+
+    window.addEventListener('resize', layout);
+    requestAnimationFrame(layout);
+
+    return wrap;
+  }
+</script>
+</body>
+</html>

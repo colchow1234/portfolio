@@ -3,12 +3,23 @@
     { "source": "/", "destination": "/home", "permanent": true },
     { "source": "/index.html", "destination": "/home", "permanent": true },
     { "source": "/credits.html", "destination": "/credits", "permanent": true },
-    { "source": "/sketchbook.html", "destination": "/sketchbook", "permanent": true }
+    { "source": "/sketchbook.html", "destination": "/sketchbook", "permanent": true },
+    { "source": "/films.html", "destination": "/films", "permanent": true },
+    { "source": "/marketing.html", "destination": "/marketing", "permanent": true },
+    { "source": "/photos.html", "destination": "/photos", "permanent": true },
+    { "source": "/zetamac.html", "destination": "/zetamac", "permanent": true },
+    { "source": "/project%20pages/:slug.html", "destination": "/projects/:slug", "permanent": true },
+    { "source": "/project pages/:slug.html", "destination": "/projects/:slug", "permanent": true }
   ],
   "rewrites": [
     { "source": "/home", "destination": "/index.html" },
-    { "source": "/credits", "destination": "/credits.html" },
-    { "source": "/sketchbook", "destination": "/sketchbook.html" }
+    { "source": "/credits", "destination": "/pages/credits.html" },
+    { "source": "/sketchbook", "destination": "/pages/sketchbook.html" },
+    { "source": "/films", "destination": "/pages/films.html" },
+    { "source": "/marketing", "destination": "/pages/marketing.html" },
+    { "source": "/photos", "destination": "/pages/photos.html" },
+    { "source": "/zetamac", "destination": "/pages/zetamac.html" },
+    { "source": "/projects/:slug", "destination": "/pages/projects/:slug.html" }
   ],
   "headers": [
     {
